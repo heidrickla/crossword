@@ -5,7 +5,7 @@ Build a CLI tool that takes a photo of a printed "find the COW" word-search grid
 ## Goal
 
 ```
-cowfinder solve photo.jpg [--word COW] [--directions all|horizontal] [--out annotated.png]
+cowfinder photo.jpg [--word COW] [--directions all|horizontal|forward] [--rotate auto|0|90|180|270] [--out annotated.png] [--strips strips.png]
 ```
 
 Output:
