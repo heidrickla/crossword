@@ -8,14 +8,15 @@ The repository holds one project, [cow-finder](cow-finder/), which segments and 
 
 ## Install and run
 
-```
-cd cow-finder
-pip install -e ".[web]"
-cowfinder tests/golden_photo.jpg --out annotated.png --strips strips.png
-cowfinder-web                                   # phone page on http://127.0.0.1:8420
+```sh
+python -m pip install './cow-finder[web]'
+cowfinder cow-finder/tests/golden_photo.jpg --out annotated.png --strips strips.png
+cowfinder-web
 ```
 
-The example prints the rotation, the reconstructed grid and `COW: 31 found` with the count per direction, then writes the annotated image and the per-hit crop strips.
+Run these commands from the repository root in a Python virtual environment. The example prints the rotation, reconstructed grid and a count of 31, then writes the annotated image and the per-hit crop strips. Open `http://127.0.0.1:8420` and choose the same photo to see the hits appear over the image.
+
+The phone page accepts a photo from the camera or photo library. You can select the search word, directions and rotation before solving. The page reports uncertain hits separately, so the main count includes only verified matches.
 
 ## Requirements
 
@@ -32,5 +33,7 @@ The example prints the rotation, the reconstructed grid and `COW: 31 found` with
 |---|---|
 | Usage, options, phone page, service unit | [cow-finder/README.md](cow-finder/README.md) |
 | Design, failure modes, coordinate cheat sheet | [cow-finder/docs/SPEC.md](cow-finder/docs/SPEC.md) |
-| Contributing | run `python -m pytest tests/` from `cow-finder` before and after a change; the golden test must stay green |
+| Contributing | [Development](docs/development.md) |
 | License | [MIT](LICENSE) |
+
+If the shell cannot find `cowfinder`, activate the virtual environment where you ran pip and try again.
