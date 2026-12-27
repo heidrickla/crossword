@@ -20,5 +20,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e 'cow-finder[web,dev]'
-      - run: python -m pytest cow-finder/tests -q -p no:cacheprovider
+      # uv installs what pip did in a quarter of the time; pytest-xdist spreads the tests over the
+      # runner's processors.
+      - run: |
+          python -m pip install "uv==0.13.12"
+          python -m uv pip install --system -e 'cow-finder[web,dev]' pytest-xdist
+      - run: python -m pytest cow-finder/tests -q -n auto -p no:cacheprovider
