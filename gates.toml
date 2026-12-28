@@ -3,4 +3,4 @@
 [[gate]]
 name = "pytest"
 command = ["sh", "-c", "d=$(mktemp -d) && trap 'rm -rf \"$d\"' EXIT && python3 -m venv \"$d/v\" && \"$d/v/bin/pip\" install -q -e 'cow-finder[web,dev]' && \"$d/v/bin/python\" -m pytest cow-finder/tests -q -p no:cacheprovider"]
-paths = ["cow-finder/**", "gates.toml"]
+paths = ["cow-finder/**", ".github/workflows/**", "gates.toml"]
