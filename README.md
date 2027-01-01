@@ -18,6 +18,29 @@ Run these commands from the repository root in a Python virtual environment. The
 
 The phone page accepts a photo from the camera or photo library. You can select the search word, directions and rotation before solving. The page reports uncertain hits separately, so the main count includes only verified matches.
 
+## Examples
+
+The example image is a regression fixture. With all eight directions enabled, the expected result is **31 verified COWs**, across a reconstructed 32 × 20 grid. The directional count is nine rightward, one leftward, six downward, ten down-and-right and five down-and-left; the solver detects rotation automatically.
+
+To look only along rows, or to override the detected orientation, use:
+
+```sh
+cowfinder cow-finder/tests/golden_photo.jpg --directions horizontal --out horizontal.png
+cowfinder cow-finder/tests/golden_photo.jpg --rotate 180 --out upright.png
+```
+
+The annotated image marks locations on the source photo. Crop strips let you examine each hit individually. The printed grid is reconstructed from glyph positions, not an OCR text guess. The CLI does not require the web extra.
+
+## Features
+
+- Classifies supported glyphs geometrically, including backward-C and upside-down-W decoys, without an OCR dependency.
+- Detects rotation, reconstructs the grid under perspective tilt and independently verifies each candidate from the pixels.
+- Supports different words composed of the available glyphs (C, O, W, D and M), and all directions, horizontal in both directions, or rightward only.
+- Offers an on-device browser interface for selecting a local image or taking a photo. The photo appears as a preview before the upload begins; streaming progress and canvas overlays update as verified hits arrive.
+- Keeps uncertain glyphs and hits separate rather than guessing. A photo that cannot be processed returns an error on the page.
+
+The web server binds to loopback by default. Use only a trusted network if you configure it to serve another device, and avoid uploading photographs containing private information. The detailed [phone and service guide](cow-finder/README.md#from-a-phone) explains its server options.
+
 ## Requirements
 
 | Need | Version |
