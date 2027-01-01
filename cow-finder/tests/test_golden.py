@@ -53,3 +53,36 @@ def test_column_alignment_canary(solved):
 def test_no_verify_failures(solved):
     # solve() raises on re-verification failure; reaching here means it passed
     assert True
+
+
+def test_golden_photo_has_no_private_metadata():
+    """Only the orientation and color profile are retained; the original
+    camera metadata and auxiliary JPEG must never return to this fixture."""
+    from struct import unpack
+
+    data = PHOTO.read_bytes()
+    assert data[:2] == b"\xff\xd8"
+    pos = 2
+    app_segments = []
+    while True:
+        assert data[pos] == 0xFF
+        marker = data[pos + 1]
+        length = int.from_bytes(data[pos + 2 : pos + 4], "big")
+        assert length >= 2
+        payload = data[pos + 4 : pos + 2 + length]
+        assert len(payload) == length - 2
+        if marker == 0xDA:
+            # Baseline JPEG scan: a literal 0xFF in compressed pixels is
+            # stuffed with 0x00, so the first EOI finishes the primary image.
+            assert data.find(b"\xff\xd9", pos + 2 + length) == len(data) - 2
+            break
+        if 0xE0 <= marker <= 0xEF or marker == 0xFE:
+            app_segments.append((marker, payload))
+        pos += 2 + length
+    assert [marker for marker, _ in app_segments] == [0xE1, 0xE2]
+    exif = app_segments[0][1]
+    assert exif[:14] == b"Exif\0\0MM\0*\0\0\0\x08"
+    # Big-endian TIFF directory containing only orientation (tag 274, SHORT,
+    # count 1, value 6), followed by the null next-directory pointer.
+    assert unpack(">HHHIHHI", exif[14:]) == (1, 274, 3, 1, 6, 0, 0)
+    assert app_segments[1][1].startswith(b"ICC_PROFILE\0")
